@@ -1,0 +1,56 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases and runtime files
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# User uploads and local image samples
+uploads/*
+!uploads/.gitkeep
+/test_1.png
+/test_2.jpg
+/test_3.jpg
+/test_4.jpg
+/test_5.jpg
+
+# Datasets and generated embedding cache (large/local data)
+Dataset/*
+!Dataset/README.md
+!Dataset/.gitkeep
+
+# Trained model artifacts
+Models/*
+models/*
+*.h5
+*.hdf5
+*.keras
+*.pt
+*.pth
+*.onnx
+
+# Tooling and OS files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

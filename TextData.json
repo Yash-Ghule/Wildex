@@ -1,0 +1,479 @@
+[
+  {
+    "Name": "Bald Eagle",
+    "Type": [
+      "Air"
+    ],
+    "Lifespan": "20-30 years",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "North America (USA, Canada, Mexico)",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Haliaeetus leucocephalus",
+      "National bird and symbol of the United States",
+      "Builds some of the largest tree nests of any bird, up to 4 meters deep",
+      "Excellent vision \u2014 can spot prey from over 3 km away"
+    ]
+  },
+  {
+    "Name": "Black Bear",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "20 years in the wild",
+    "Diet": [
+      "Omnivores"
+    ],
+    "Location": "North America",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Ursus americanus",
+      "Most common bear species in North America",
+      "Can run at speeds up to 40 km/h despite their size",
+      "Hibernate during winter months in colder regions"
+    ]
+  },
+  {
+    "Name": "Bobcat",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "7-10 years in the wild",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "North America",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Lynx rufus",
+      "Recognizable by their short 'bobbed' tails",
+      "Stealthy hunters, ambushing small prey like rabbits",
+      "Adaptable to forests, swamps, and even suburban areas"
+    ]
+  },
+  {
+    "Name": "Cattle Egret",
+    "Type": [
+      "Air",
+      "Land",
+      "Water"
+    ],
+    "Lifespan": "10-15 years",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Africa, Asia, Americas, Europe; found near grasslands and wetlands",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Bubulcus ibis",
+      "Often seen following cattle and other large animals to catch insects stirred up from the grass",
+      "Breeding plumage includes orange feathers on head, chest, and back",
+      "Highly adaptable and found in both rural and urban environments"
+    ]
+  },
+  {
+    "Name": "Cheetah",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "10-12 years in the wild",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Africa, small population in Iran",
+    "Status": "Vulnerable",
+    "Facts": [
+      "Scientific Name: Acinonyx jubatus",
+      "Fastest land animal, reaching speeds up to 100 km/h",
+      "Has non-retractable claws for better grip while running",
+      "Hunts mainly during the day to avoid competition"
+    ]
+  },
+  {
+    "Name": "Cougar",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "8-13 years in the wild",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "North and South America",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Puma concolor",
+      "Also called mountain lion, puma, or panther",
+      "Excellent jumpers \u2014 can leap up to 6 meters vertically",
+      "Solitary and territorial predators"
+    ]
+  },
+  {
+    "Name": "Deer",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "10-20 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "Found worldwide except Antarctica and Australia",
+    "Status": "Varies by species (mostly Least Concern)",
+    "Facts": [
+      "Scientific Family: Cervidae",
+      "Males of many species grow antlers and shed them annually",
+      "Excellent jumpers, can leap up to 3 meters high",
+      "Very sensitive hearing and strong sense of smell"
+    ]
+  },
+  {
+    "Name": "Elk",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "10-15 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "North America and Eastern Asia",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Cervus canadensis",
+      "Second-largest species of deer after the moose",
+      "Males bugle (loud calls) during mating season",
+      "Can run at speeds up to 65 km/h"
+    ]
+  },
+  {
+    "Name": "Forest Wagtail",
+    "Type": [
+      "Air",
+      "Land"
+    ],
+    "Lifespan": "Around 5-8 years",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "India, Southeast Asia, parts of China; prefers dense forests",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Dendronanthus indicus",
+      "Unique among wagtails for wagging its tail side-to-side instead of up-and-down",
+      "Migratory bird that travels long distances seasonally",
+      "Feeds mainly on insects found on forest floors"
+    ]
+  },
+  {
+    "Name": "Gray Fox",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "6-10 years in the wild",
+    "Diet": [
+      "Omnivores"
+    ],
+    "Location": "North and Central America",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Urocyon cinereoargenteus",
+      "Unique among canines \u2014 can climb trees",
+      "Has a grizzled gray coat with reddish patches",
+      "Omnivorous diet includes fruits, insects, and small animals"
+    ]
+  },
+  {
+    "Name": "Hippopotamus",
+    "Type": [
+      "Land",
+      "Water"
+    ],
+    "Lifespan": "40-50 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "Sub-Saharan Africa",
+    "Status": "Vulnerable",
+    "Facts": [
+      "Scientific Name: Hippopotamus amphibius",
+      "Spends most of the day submerged in water to stay cool",
+      "One of the most dangerous animals in Africa due to aggressive behavior",
+      "Can run surprisingly fast \u2014 up to 30 km/h on land"
+    ]
+  },
+  {
+    "Name": "Hoopoe",
+    "Type": [
+      "Air",
+      "Land"
+    ],
+    "Lifespan": "10 years",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Europe, Asia, Africa; prefers open woodlands and grasslands",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Upupa epops",
+      "Recognizable by its striking crest that opens like a fan",
+      "Makes a distinctive 'hoo-hoo-hoo' call",
+      "Uses its long curved beak to extract insects from the ground"
+    ]
+  },
+  {
+    "Name": "Horse",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "25-30 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "Domesticated worldwide, wild populations in Mongolia and parts of Asia",
+    "Status": "Domesticated / Some wild species Endangered",
+    "Facts": [
+      "Scientific Name: Equus ferus caballus",
+      "Domesticated for thousands of years for riding, work, and companionship",
+      "Can sleep standing up thanks to a unique locking mechanism in their legs",
+      "Have nearly 360-degree vision"
+    ]
+  },
+  {
+    "Name": "Hyena",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "12-25 years",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Africa, parts of Asia",
+    "Status": "Varies by species (Spotted hyena: Least Concern)",
+    "Facts": [
+      "Scientific Family: Hyaenidae",
+      "Famous for their laugh-like calls used in communication",
+      "Strong jaws capable of crushing bones",
+      "Live in large social groups called clans"
+    ]
+  },
+  {
+    "Name": "Indian Elephant",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "60-70 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "India, Nepal, Bhutan, Bangladesh, Myanmar",
+    "Status": "Endangered",
+    "Facts": [
+      "Scientific Name: Elephas maximus indicus",
+      "Smaller ears compared to African elephants",
+      "Consumes 150 - 200 kg of vegetation daily",
+      "Highly intelligent and social, living in matriarchal herds"
+    ]
+  },
+  {
+    "Name": "Kingfisher",
+    "Type": [
+      "Air",
+      "Land",
+      "Water"
+    ],
+    "Lifespan": "6-10 years",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Worldwide except polar regions; commonly near rivers and wetlands",
+    "Status": "Least Concern (varies by species)",
+    "Facts": [
+      "Scientific Family: Alcedinidae",
+      "Known for diving sharply into water to catch fish",
+      "Have excellent vision, even underwater",
+      "Brightly colored plumage, often blue, orange, or green"
+    ]
+  },
+  {
+    "Name": "Leopard",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "12-17 years",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Africa, parts of Asia including India, Sri Lanka, China",
+    "Status": "Vulnerable",
+    "Facts": [
+      "Scientific Name: Panthera pardus",
+      "Excellent climbers, often drag prey into trees to protect it from scavengers",
+      "Can leap over 6 meters horizontally",
+      "Has the most widespread distribution of all big cats"
+    ]
+  },
+  {
+    "Name": "Lion",
+    "Type": [
+      "Land"
+    ],
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Africa, small population in India (Asiatic lion)",
+    "Status": "Vulnerable",
+    "Lifespan": "10-14 years in the wild",
+    "Facts": [
+      "Scientific Name: Panthera leo",
+      "Live in social groups called prides",
+      "Roar can be heard up to 8 km away",
+      "Males can weigh over 190 to 200 kg"
+    ]
+  },
+  {
+    "Name": "Raccoon",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "2-5 years in the wild",
+    "Diet": [
+      "Omnivores"
+    ],
+    "Location": "North America",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Procyon lotor",
+      "Known for their 'masked' facial markings",
+      "Highly dexterous front paws, can open jars and latches",
+      "Often wash or dunk food in water before eating"
+    ]
+  },
+  {
+    "Name": "Red Fox",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "3-6 years in the wild",
+    "Diet": [
+      "Omnivores"
+    ],
+    "Location": "Northern Hemisphere: North America, Europe, Asia, North Africa",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Vulpes vulpes",
+      "Most widespread carnivorous mammal in the world",
+      "Known for intelligence and adaptability",
+      "Uses many different vocalizations to communicate"
+    ]
+  },
+  {
+    "Name": "Rhinoceros",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "35-50 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "Africa, South Asia",
+    "Status": "Critically Endangered (varies by species)",
+    "Facts": [
+      "Scientific Name: Rhinocerotidae",
+      "Horn is made of keratin \u2014 the same protein in human hair and nails",
+      "Poor eyesight but excellent sense of smell and hearing",
+      "Can weigh over 2,000 kg"
+    ]
+  },
+  {
+    "Name": "Sarus Crane",
+    "Type": [
+      "Air",
+      "Land",
+      "Water"
+    ],
+    "Lifespan": "30-40 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "India, Southeast Asia, Australia; prefers wetlands and marshlands",
+    "Status": "Vulnerable",
+    "Facts": [
+      "Scientific Name: Antigone antigone",
+      "Tallest flying bird in the world, reaching up to 6 feet in height",
+      "Known for lifelong pair bonds and elaborate courtship dances",
+      "Feeds on aquatic plants, grains, insects, and small animals"
+    ]
+  },
+  {
+    "Name": "Tiger",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "10-15 years in the wild",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "Asia (India, Russia, Southeast Asia)",
+    "Status": "Endangered",
+    "Facts": [
+      "Scientific Name: Panthera tigris",
+      "Solitary hunters with territories up to 100 sq km",
+      "Can consume up to 40 kg of meat in one meal",
+      "One of the strongest bite forces among big cats (~1050 PSI)"
+    ]
+  },
+  {
+    "Name": "Wild Boar",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "10-14 years",
+    "Diet": [
+      "Omnivores"
+    ],
+    "Location": "Europe, Asia, North Africa",
+    "Status": "Least Concern",
+    "Facts": [
+      "Scientific Name: Sus scrofa",
+      "Omnivorous, eating roots, fruits, insects, and small animals",
+      "Highly adaptable to different habitats",
+      "Can run up to 40 km/h despite their bulky build"
+    ]
+  },
+  {
+    "Name": "Wolf",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "6-8 years in the wild",
+    "Diet": [
+      "Carnivores"
+    ],
+    "Location": "North America, Europe, Asia, Middle East",
+    "Status": "Least Concern (some subspecies endangered)",
+    "Facts": [
+      "Scientific Name: Canis lupus",
+      "Live and hunt in packs with complex social structures",
+      "Howls are used for communication and territory marking",
+      "Can travel over 50 km in a single day while hunting"
+    ]
+  },
+  {
+    "Name": "Zebra",
+    "Type": [
+      "Land"
+    ],
+    "Lifespan": "20-25 years",
+    "Diet": [
+      "Herbivores"
+    ],
+    "Location": "Africa",
+    "Status": "Varies by species (Plains zebra: Least Concern, others Near Threatened)",
+    "Facts": [
+      "Scientific Name: Equus zebra, Equus quagga, Equus grevyi",
+      "Famous for their black and white striped coats",
+      "Stripes act as camouflage and may deter insects",
+      "Highly social, live in herds"
+    ]
+  }
+]

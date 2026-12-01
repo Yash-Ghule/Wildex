@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wildex - Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="app-navbar">
+        <h2 style="margin:0; font-size:1.5rem;">
+            <i class="fas fa-paw"></i> Wildex
+        </h2>
+    
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span style="color: #aaa;">Hello, <b>{{ user.username }}</b></span>
+        
+            <button class="btn" style="width: auto; padding: 8px 15px; margin:0; background: #333; font-size: 0.9rem;" onclick="location.href='/profile'">
+                <i class="fas fa-user-circle"></i> Profile
+            </button>
+        
+            <button class="btn" style="width: auto; padding: 8px 15px; margin:0; background: transparent; border: 1px solid var(--danger); color: var(--danger); font-size: 0.9rem;" onclick="logout()">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        
+        <div class="upload-section" onclick="document.getElementById('file-input').click()">
+            <input type="file" id="file-input" accept="image/*" style="display: none;">
+            
+            <div id="upload-placeholder" style="text-align: center;">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 4rem; color: var(--primary); margin-bottom: 10px;"></i>
+                <h3>Click to Upload Image</h3>
+                <p style="color: #aaa;">JPG or PNG</p>
+            </div>
+
+            <img id="preview-image" src="" alt="Preview">
+            
+            <div class="loader" id="loader"></div>
+        </div>
+
+        <div class="info-section" id="result-panel">
+            </div>
+
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        async function logout() {
+            await fetch('/logout');
+            window.location.href = '/login-page';
+        }
+    </script>
+</body>
+</html>

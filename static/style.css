@@ -1,0 +1,148 @@
+/* --- GLOBAL VARIABLES & RESET --- */
+:root {
+    --bg-color: #121212;
+    --card-bg: rgba(30, 30, 30, 0.85); /* Glass effect */
+    --primary: #4caf50; /* Jungle Green */
+    --primary-hover: #45a049;
+    --text-main: #e0e0e0;
+    --text-muted: #aaaaaa;
+    --danger: #ff5252;
+    --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    height: 100vh;
+    overflow-x: hidden;
+    /* High-quality Jungle Background */
+    background-image: url('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?q=80&w=2000&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    backdrop-filter: brightness(0.4); /* Darken the bg image */
+}
+
+/* --- ANIMATIONS --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+/* --- COMMON COMPONENTS --- */
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+h1, h2, h3 { color: var(--primary); margin-bottom: 15px; }
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid #444;
+    color: white;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+input:focus { border-color: var(--primary); }
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 15px;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn:hover { background: var(--primary-hover); transform: scale(1.02); box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4); }
+
+.link-text { margin-top: 15px; color: var(--text-muted); font-size: 0.9rem; }
+.link-text a { color: var(--primary); text-decoration: none; }
+.link-text a:hover { text-decoration: underline; }
+
+.error-msg { color: var(--danger); display: none; margin-top: 10px; font-size: 0.9rem; }
+
+/* --- HOME PAGE SPECIFIC --- */
+.home-content h1 { font-size: 4rem; text-shadow: 2px 2px 10px black; animation: float 3s ease-in-out infinite; }
+.quote { font-style: italic; margin-bottom: 30px; font-size: 1.2rem; color: #ddd; }
+
+/* --- MAIN APP PAGE SPECIFIC --- */
+.app-navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px 30px; background: rgba(0, 0, 0, 0.8);
+    position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #333;
+}
+.app-container {
+    display: flex; gap: 20px; padding: 20px; height: calc(100vh - 70px);
+}
+
+/* Left Column (Image) */
+.upload-section {
+    flex: 1; background: var(--card-bg); border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px dashed #444; transition: all 0.3s; position: relative; overflow: hidden;
+}
+.upload-section:hover { border-color: var(--primary); background: rgba(30,30,30,0.95); }
+#preview-image { max-width: 100%; max-height: 100%; border-radius: 10px; display: none; object-fit: contain; }
+
+/* Right Column (Data) */
+.info-section {
+    flex: 1; background: var(--card-bg); border-radius: 20px; padding: 30px;
+    overflow-y: auto; display: none; /* Hidden initially */
+    animation: fadeIn 0.5s ease-out;
+}
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+.info-box { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; }
+.info-label { color: var(--primary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+.info-value { font-size: 1.1rem; font-weight: 500; margin-top: 5px; }
+
+/* --- LOADING SPINNER --- */
+.loader {
+    border: 5px solid #333; border-top: 5px solid var(--primary);
+    border-radius: 50%; width: 50px; height: 50px;
+    animation: spin 1s linear infinite; display: none; margin: 20px auto;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* --- RESPONSIVE (MOBILE) --- */
+@media (max-width: 768px) {
+    .app-container { flex-direction: column; height: auto; }
+    .upload-section, .info-section { width: 100%; min-height: 400px; }
+    .home-content h1 { font-size: 2.5rem; }
+}

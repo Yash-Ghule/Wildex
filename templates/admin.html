@@ -1,0 +1,288 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Wildex</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container { max-width: 1100px; margin: 30px auto; padding: 20px; }
+        .table-card { background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px solid #444; overflow-x: auto; }
+        
+        /* Fixed Table Layout */
+        table { width: 100%; border-collapse: collapse; color: #e0e0e0; min-width: 800px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #444; vertical-align: middle; }
+        th { background: rgba(0,0,0,0.3); color: var(--primary); text-transform: uppercase; font-size: 0.85rem; white-space: nowrap; }
+        
+        /* Image Thumbnails */
+        .thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid #444; transition: transform 0.2s; }
+        .thumb:hover { border-color: var(--primary); transform: scale(1.5); position: relative; z-index: 10; }
+        
+        /* Status Badges */
+        .status-badge { padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; display: inline-block; }
+        .status-unverified { background: #ffab00; color: #000; }
+        .status-verified { background: #4caf50; color: #fff; }
+        .status-rejected { background: #ff5252; color: #fff; }
+
+        /* Buttons */
+        .action-btn { padding: 6px 10px; margin-right: 5px; border: none; border-radius: 5px; cursor: pointer; transition: 0.2s; font-size: 1rem; }
+        .btn-approve { background: rgba(76, 175, 80, 0.2); color: #4caf50; border: 1px solid #4caf50; }
+        .btn-approve:hover { background: #4caf50; color: white; }
+        .btn-reject { background: rgba(255, 82, 82, 0.2); color: #ff5252; border: 1px solid #ff5252; }
+        .btn-reject:hover { background: #ff5252; color: white; }
+    </style>
+</head>
+<body>
+
+    <nav class="app-navbar">
+        <h2 style="color: var(--primary); margin:0;"><i class="fas fa-user-shield"></i> Admin Panel</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="/admin-data" class="btn" style="width: auto; margin:0; background: #333;">Manage Data</a>
+            <button class="btn" style="width: auto; padding: 8px 20px; margin:0; background: transparent; border: 1px solid var(--danger); color: var(--danger);" onclick="location.href='/logout'">Logout</button>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="table-card">
+            <h3 style="border-bottom: 1px solid #444; padding-bottom: 15px; margin-bottom: 0;">
+                <i class="fas fa-list"></i> Recent Sightings
+            </h3>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Image</th> <th>Species</th>                     <th>Date</th>                        <th>User</th>                        <th>Location</th>                    <th>Status</th>                      <th style="width: 100px;">Actions</th> </tr>
+                </thead>
+                <tbody id="sightings-table">
+                    <tr><td colspan="7" style="text-align:center; padding: 20px;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadSightings() {
+            try {
+                const res = await fetch('/admin/sightings');
+                if (res.status === 403) {
+                    alert("Unauthorized");
+                    window.location.href = '/login-page';
+                    return;
+                }
+                
+                const data = await res.json();
+                const tbody = document.getElementById('sightings-table');
+                tbody.innerHTML = '';
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:#888;">No sightings recorded yet.</td></tr>';
+                    return;
+                }
+
+                data.forEach(s => {
+                    let badgeClass = 'status-' + s.status; 
+                    
+                    // Handle "Unknown" lat/long nicely
+                    let locationText = (s.latitude === 0 && s.longitude === 0) 
+                        ? '<span style="color:#666; font-style:italic;">No GPS</span>' 
+                        : `<small>${s.latitude.toFixed(4)}, <br>${s.longitude.toFixed(4)}</small>`;
+
+                    const row = `
+                        <tr>
+                            <td>
+                                <a href="${s.image}" target="_blank">
+                                    <img src="${s.image}" class="thumb" alt="Evidence">
+                                </a>
+                            </td>
+                            <td style="font-weight: bold;">${s.animal}</td>
+                            <td><small>${s.date}</small></td>
+                            <td style="color: var(--primary);">${s.user}</td> <td>${locationText}</td>
+                            <td><span class="status-badge ${badgeClass}">${s.status}</span></td>
+                            <td>
+                                ${s.status === 'unverified' ? `
+                                    <button class="action-btn btn-approve" title="Verify" onclick="updateStatus(${s.id}, 'verified')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="action-btn btn-reject" title="Reject" onclick="updateStatus(${s.id}, 'rejected')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                ` : '<i class="fas fa-lock" style="color:#555;"></i>'}
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            } catch (err) {
+                console.error(err);
+                alert("Failed to load data.");
+            }
+        }
+
+        async function updateStatus(id, status) {
+            if(!confirm(`Mark this sighting as ${status.toUpperCase()}?`)) return;
+            
+            try {
+                const res = await fetch(`/admin/verify/${id}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ status: status })
+                });
+                if (res.ok) loadSightings();
+            } catch (e) { console.error(e); }
+        }
+
+        loadSightings();
+    </script>
+    <script src="/static/admin_reid.js"></script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Wildex</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container { max-width: 1100px; margin: 30px auto; padding: 20px; }
+        .table-card { background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px solid #444; overflow-x: auto; }
+        
+        /* Fixed Table Layout */
+        table { width: 100%; border-collapse: collapse; color: #e0e0e0; min-width: 800px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #444; vertical-align: middle; }
+        th { background: rgba(0,0,0,0.3); color: var(--primary); text-transform: uppercase; font-size: 0.85rem; white-space: nowrap; }
+        
+        /* Image Thumbnails */
+        .thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid #444; transition: transform 0.2s; }
+        .thumb:hover { border-color: var(--primary); transform: scale(1.5); position: relative; z-index: 10; }
+        
+        /* Status Badges */
+        .status-badge { padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; display: inline-block; }
+        .status-unverified { background: #ffab00; color: #000; }
+        .status-verified { background: #4caf50; color: #fff; }
+        .status-rejected { background: #ff5252; color: #fff; }
+
+        /* Buttons */
+        .action-btn { padding: 6px 10px; margin-right: 5px; border: none; border-radius: 5px; cursor: pointer; transition: 0.2s; font-size: 1rem; }
+        .btn-approve { background: rgba(76, 175, 80, 0.2); color: #4caf50; border: 1px solid #4caf50; }
+        .btn-approve:hover { background: #4caf50; color: white; }
+        .btn-reject { background: rgba(255, 82, 82, 0.2); color: #ff5252; border: 1px solid #ff5252; }
+        .btn-reject:hover { background: #ff5252; color: white; }
+    </style>
+</head>
+<body>
+
+    <nav class="app-navbar">
+        <h2 style="color: var(--primary); margin:0;"><i class="fas fa-user-shield"></i> Admin Panel</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="/admin-data" class="btn" style="width: auto; margin:0; background: #333;">Manage Data</a>
+            <button class="btn" style="width: auto; padding: 8px 20px; margin:0; background: transparent; border: 1px solid var(--danger); color: var(--danger);" onclick="location.href='/logout'">Logout</button>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="table-card">
+            <h3 style="border-bottom: 1px solid #444; padding-bottom: 15px; margin-bottom: 0;">
+                <i class="fas fa-list"></i> Recent Sightings
+            </h3>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Image</th>
+                        <th>Species</th>
+                        <th>Date</th>
+                        <th>User</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th style="width: 130px;">Actions</th> <!-- ← width increased slightly for Compare button -->
+                    </tr>
+                </thead>
+                <tbody id="sightings-table">
+                    <tr><td colspan="7" style="text-align:center; padding: 20px;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadSightings() {
+            try {
+                const res = await fetch('/admin/sightings');
+                if (res.status === 403) {
+                    alert("Unauthorized");
+                    window.location.href = '/login-page';
+                    return;
+                }
+                
+                const data = await res.json();
+                const tbody = document.getElementById('sightings-table');
+                tbody.innerHTML = '';
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:#888;">No sightings recorded yet.</td></tr>';
+                    return;
+                }
+
+                data.forEach(s => {
+                    let badgeClass = 'status-' + s.status;
+
+                    let locationText = (s.latitude === 0 && s.longitude === 0)
+                        ? '<span style="color:#666; font-style:italic;">No GPS</span>'
+                        : `<small>${s.latitude.toFixed(4)}, <br>${s.longitude.toFixed(4)}</small>`;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <a href="${s.image}" target="_blank">
+                                <img src="${s.image}" class="thumb" alt="Evidence">
+                            </a>
+                        </td>
+                        <td style="font-weight: bold;">${s.animal}</td>
+                        <td><small>${s.date}</small></td>
+                        <td style="color: var(--primary);">${s.user}</td>
+                        <td>${locationText}</td>
+                        <td><span class="status-badge ${badgeClass}">${s.status}</span></td>
+                        <td id="actions-${s.id}">
+                            ${s.status === 'unverified' ? `
+                                <button class="action-btn btn-approve" title="Verify" onclick="updateStatus(${s.id}, 'verified')">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="action-btn btn-reject" title="Reject" onclick="updateStatus(${s.id}, 'rejected')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            ` : '<i class="fas fa-lock" style="color:#555;"></i>'}
+                        </td>
+                    `;
+
+                    tbody.appendChild(row);
+
+                    // ── COMPARE BUTTON ── added here, one line, after row is in the DOM
+                    renderCompareButton(s.id, s.status, document.getElementById(`actions-${s.id}`));
+                });
+
+            } catch (err) {
+                console.error(err);
+                alert("Failed to load data.");
+            }
+        }
+
+        async function updateStatus(id, status) {
+            if (!confirm(`Mark this sighting as ${status.toUpperCase()}?`)) return;
+            try {
+                const res = await fetch(`/admin/verify/${id}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ status: status })
+                });
+                if (res.ok) loadSightings();
+            } catch (e) { console.error(e); }
+        }
+
+        loadSightings();
+    </script>
+
+    <script src="/static/admin_reid.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Data - Wildex</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Admin Styles */
+        .admin-container { max-width: 1100px; margin: 30px auto; padding: 20px; }
+        .table-card { background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px solid #444; }
+        
+        table { width: 100%; border-collapse: collapse; color: #e0e0e0; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #444; }
+        th { background: rgba(0,0,0,0.3); color: var(--primary); }
+        
+        .btn-sm { padding: 5px 10px; font-size: 0.9rem; margin-right: 5px; width: auto; margin-top: 0; }
+        .btn-edit { background: #2196F3; }
+        .btn-delete { background: #ff5252; }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; }
+        .modal-content { background: #1e1e1e; width: 500px; margin: 5% auto; padding: 30px; border-radius: 15px; border: 1px solid #444; position: relative; }
+        .close { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; }
+        
+        label { display: block; margin-top: 10px; color: #aaa; font-size: 0.9rem; }
+        textarea { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid #444; color: white; padding: 10px; border-radius: 5px; height: 100px; resize: vertical; }
+    </style>
+</head>
+<body>
+
+    <nav class="app-navbar">
+        <h2 style="color: var(--primary); margin:0;"><i class="fas fa-database"></i> Manage Data</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="/admin-dashboard" class="btn" style="width: auto; margin:0; background: #333;">View Sightings</a>
+            <button class="btn" style="width: auto; margin:0; background: transparent; border: 1px solid var(--danger); color: var(--danger);" onclick="location.href='/logout'">Logout</button>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="table-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                <h3>Existing Species</h3>
+                <button class="btn btn-sm" style="background: var(--primary);" onclick="openModal()">
+                    <i class="fas fa-plus"></i> Add New
+                </button>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th style="width: 150px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="data-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title">Add Animal</h2>
+            
+            <label>Name</label>
+            <input type="text" id="inp-name">
+            
+            <label>Type (e.g., Land, Air)</label>
+            <input type="text" id="inp-type">
+            
+            <label>Diet</label>
+            <input type="text" id="inp-diet">
+            
+            <label>Location</label>
+            <input type="text" id="inp-location">
+            
+            <label>Status</label>
+            <input type="text" id="inp-status">
+            
+            <label>Lifespan</label>
+            <input type="text" id="inp-lifespan">
+            
+            <label>Facts (One per line)</label>
+            <textarea id="inp-facts"></textarea>
+
+            <button class="btn" onclick="saveData()">Save Changes</button>
+        </div>
+    </div>
+
+    <script>
+        let allData = [];
+
+        async function loadData() {
+            const res = await fetch('/admin/text-data');
+            allData = await res.json();
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('data-table');
+            tbody.innerHTML = '';
+            allData.forEach(item => {
+                const row = `
+                    <tr>
+                        <td style="font-weight:bold; font-size:1.1rem;">${item.Name}</td>
+                        <td>${item.Type ? item.Type.join(", ") : ''}</td>
+                        <td>${item.Status}</td>
+                        <td>
+                            <button class="btn btn-sm btn-edit" onclick='editItem("${item.Name}")'><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-delete" onclick='deleteItem("${item.Name}")'><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal() { document.getElementById('editModal').style.display = 'block'; clearForm(); }
+        function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+        
+        function clearForm() {
+            ['name','type','diet','location','status','lifespan','facts'].forEach(id => document.getElementById('inp-'+id).value = '');
+            document.getElementById('modal-title').innerText = "Add Animal";
+        }
+
+        function editItem(name) {
+            const item = allData.find(i => i.Name === name);
+            if(!item) return;
+            
+            document.getElementById('inp-name').value = item.Name;
+            document.getElementById('inp-type').value = item.Type ? item.Type.join(", ") : "";
+            document.getElementById('inp-diet').value = item.Diet ? item.Diet.join(", ") : "";
+            document.getElementById('inp-location').value = item.Location;
+            document.getElementById('inp-status').value = item.Status;
+            document.getElementById('inp-lifespan').value = item.Lifespan;
+            document.getElementById('inp-facts').value = item.Facts ? item.Facts.join("\n") : "";
+            
+            document.getElementById('modal-title').innerText = "Edit " + name;
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        async function saveData() {
+            const data = {
+                Name: document.getElementById('inp-name').value,
+                Type: document.getElementById('inp-type').value.split(',').map(s=>s.trim()),
+                Diet: document.getElementById('inp-diet').value.split(',').map(s=>s.trim()),
+                Location: document.getElementById('inp-location').value,
+                Status: document.getElementById('inp-status').value,
+                Lifespan: document.getElementById('inp-lifespan').value,
+                Facts: document.getElementById('inp-facts').value.split('\n').filter(s=>s.trim()!=='')
+            };
+
+            await fetch('/admin/text-data', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            closeModal();
+            loadData();
+        }
+
+        async function deleteItem(name) {
+            if(!confirm("Delete " + name + "? This cannot be undone.")) return;
+            await fetch('/admin/text-data/delete', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: name})
+            });
+            loadData();
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
