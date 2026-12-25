@@ -62,5 +62,6 @@ history = model.fit(
 )
 
 # Save model
-model.save("models/wildex_model.h5")
-print("✅ Model trained and saved in models/wildex_model.h5")
+os.makedirs("Models", exist_ok=True)
+model.save("Models/wildex_model.h5")
+print("✅ Model trained and saved in Models/wildex_model.h5")

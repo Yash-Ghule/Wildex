@@ -1,6 +1,17 @@
 import os
 import json
+import secrets
+import uuid
 import numpy as np
+
+# Keep PyTorch above TensorFlow: on Linux, importing them the other way round
+# crashes Python while torchvision loads.
+import torch
+import torch.nn.functional as F
+from torchvision import transforms
+from PIL import Image as PILImage
+import timm
+
 from flask import Flask, request, jsonify, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
@@ -9,19 +20,12 @@ from flask_cors import CORS
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing import image
 from datetime import datetime
-
-# ============================================================
-# NEW IMPORTS FOR RE-ID  ← ADDED
-# ============================================================
-import torch
-import torch.nn.functional as F
-from torchvision import transforms
-from PIL import Image as PILImage
-import timm
+from werkzeug.utils import secure_filename
 
 # --- CONFIGURATION ---
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'wildex-secret-key-change-this'
+# Set WILDEX_SECRET_KEY to keep users signed in across restarts.
+app.config['SECRET_KEY'] = os.environ.get('WILDEX_SECRET_KEY') or secrets.token_hex(32)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///wildex.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -43,16 +47,17 @@ def unauthorized():
 
 CORS(app)
 
-MODEL_PATH   = "models/wildex_model.h5"
+MODEL_PATH   = "Models/wildex_model.h5"
 JSON_PATH    = "TextData.json"
 UPLOAD_FOLDER = "uploads"
+TRAIN_DIR     = "Dataset/train"
 
 # ============================================================
-# NEW CONFIG FOR RE-ID  ← ADDED
+# RE-ID CONFIG
 # ============================================================
 GALLERY_DIR       = "Dataset/gallery"          # your known animals folder
 GALLERY_CACHE     = "Dataset/gallery_cache.json"
-REID_THRESHOLD    = 0.55                        # tune between 0.75–0.85
+REID_THRESHOLD    = 0.55                        # cosine similarity needed to call it a match
 REID_DEVICE       = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -90,8 +95,8 @@ try:
         animal_data = json.load(f)
     print("✅ Animal Data Loaded!")
 
-    if os.path.exists("dataset/train"):
-        CLASS_NAMES = sorted(os.listdir("dataset/train"))
+    if os.path.exists(TRAIN_DIR):
+        CLASS_NAMES = sorted(os.listdir(TRAIN_DIR))
     else:
         CLASS_NAMES = []
 except Exception as e:
@@ -100,7 +105,7 @@ except Exception as e:
     CLASS_NAMES = []
 
 # ============================================================
-# RE-ID: LOAD MEGADESCRIPTOR  ← ADDED
+# RE-ID: LOAD MEGADESCRIPTOR
 # Downloads ~300MB on first run from HuggingFace
 # ============================================================
 print("⏳ Loading MegaDescriptor for Re-ID (downloads on first run ~300MB)...")
@@ -128,7 +133,7 @@ reid_transform = transforms.Compose([
 ])
 
 # ============================================================
-# RE-ID: GALLERY HELPERS  ← ADDED
+# RE-ID: GALLERY HELPERS
 # ============================================================
 
 def extract_embedding(image_path):
@@ -248,8 +253,16 @@ else:
     GALLERY = {}
 
 # ============================================================
-# HELPERS (unchanged)
+# HELPERS
 # ============================================================
+
+def save_upload(file):
+    """Save an uploaded file under a safe, unique name and return its path."""
+    filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
+    filepath = os.path.join(UPLOAD_FOLDER, filename)
+    file.save(filepath)
+    return filepath
+
 
 def prepare_image(img_path):
     img = image.load_img(img_path, target_size=(224, 224))
@@ -258,7 +271,7 @@ def prepare_image(img_path):
     return x
 
 # =========================================
-#  FRONTEND ROUTES (unchanged)
+#  FRONTEND ROUTES
 # =========================================
 
 @app.route('/')
@@ -286,7 +299,7 @@ def admin_dashboard():
     return render_template('admin.html')
 
 # =========================================
-#  BACKEND API (unchanged)
+#  BACKEND API
 # =========================================
 
 @app.route('/register', methods=['POST'])
@@ -320,14 +333,15 @@ def logout():
 
 @app.route('/predict', methods=['POST'])
 def predict():
+    if keras_model is None or not CLASS_NAMES:
+        return jsonify({"error": "The species model is not set up. See the README."}), 503
     if 'file' not in request.files:
         return jsonify({"error": "No file uploaded"}), 400
     file = request.files['file']
     if file.filename == '':
         return jsonify({"error": "No file selected"}), 400
 
-    filepath = os.path.join(UPLOAD_FOLDER, file.filename)
-    file.save(filepath)
+    filepath = save_upload(file)
 
     try:
         processed_img = prepare_image(filepath)
@@ -382,11 +396,7 @@ def tag_sighting():
         if file.filename == '':
             return jsonify({"error": "No file selected"}), 400
 
-        import time
-        timestamp       = int(time.time())
-        unique_filename = f"{animal_name}_{timestamp}_{file.filename}"
-        filepath        = os.path.join(UPLOAD_FOLDER, unique_filename)
-        file.save(filepath)
+        filepath = save_upload(file)
 
         new_sighting = Sighting(
             user_id=current_user.id, animal_name=animal_name,
@@ -406,7 +416,7 @@ def tag_sighting():
         return jsonify({"error": "Server Error"}), 500
 
 # =========================================
-#  ADMIN API (unchanged)
+#  ADMIN API
 # =========================================
 
 @app.route('/admin/sightings', methods=['GET'])
@@ -505,7 +515,7 @@ def profile():
     return render_template('profile.html', user=current_user, sightings=sightings_data)
 
 # ============================================================
-# NEW ROUTE: RE-ID COMPARE  ← ADDED
+# ROUTE: RE-ID COMPARE
 # Called when admin clicks the "Compare" button
 # ============================================================
 
@@ -577,7 +587,7 @@ def compare_sighting(sighting_id):
 
 
 # ============================================================
-# NEW ROUTE: RELOAD GALLERY (admin utility)  ← ADDED
+# ROUTE: RELOAD GALLERY (admin utility)
 # Deletes cache and rebuilds gallery from disk.
 # Use when you add new animals to the gallery folder.
 # ============================================================

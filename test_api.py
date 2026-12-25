@@ -2,7 +2,7 @@ import requests
 import os
 
 # Define the URL of your local server
-url = "http://127.0.0.1:5000/predict"
+url = "http://127.0.0.1:8081/predict"
 
 # Pick one of your test images
 image_filename = "test_3.jpg"  # Make sure this file exists in your folder!

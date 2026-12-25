@@ -1,6 +1,6 @@
 import requests
 
-BASE_URL = "http://127.0.0.1:5000"
+BASE_URL = "http://127.0.0.1:8081"
 TEST_IMAGE = "test_2.jpg" # Make sure this file exists
 
 # Use a Session to keep us logged in across requests

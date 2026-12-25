@@ -22,16 +22,17 @@ def create_split_folders():
         os.makedirs(split_path, exist_ok=True)
 
 def split_dataset():
+    random.seed(42)  # same split every run, so test images stay unseen
     create_split_folders()
     
-    species = os.listdir(DATASET_DIR)
+    species = sorted(os.listdir(DATASET_DIR))
     
     for sp in species:
         sp_path = os.path.join(DATASET_DIR, sp)
         if not os.path.isdir(sp_path):
             continue
 
-        images = os.listdir(sp_path)
+        images = sorted(os.listdir(sp_path))
         random.shuffle(images)
 
         n_total = len(images)

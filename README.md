@@ -1,8 +1,20 @@
 # Wildex
 
-Wildex is a wildlife image classification and sighting-management web application. It was developed as an AI and Data Science project focused on supporting wildlife monitoring and conservation workflows.
+A Flask web app that identifies 25 wildlife species from a photo, records GPS-tagged sightings, and helps admins check whether a sighted animal has been seen before.
 
-The current codebase provides a Flask web app with account registration and login, wildlife species prediction, species information, GPS-tagged sightings, user sighting history, and an admin dashboard for reviewing sightings. Admins can also compare a submitted sighting with known animals in a reference gallery.
+```mermaid
+flowchart LR
+    Photo["Photo upload"] --> Clf["MobileNetV2 classifier<br/>25 species"]
+    Clf -->|"40% confidence or more"| Info["Species facts"]
+    Clf -->|"below 40%"| Unk["Marked uncertain"]
+    Info --> Sight["GPS-tagged sighting<br/>SQLite"]
+    Sight --> Admin["Admin review"]
+    Admin --> ReID["MegaDescriptor embedding"]
+    Gal["Gallery of known animals"] --> ReID
+    ReID -->|"cosine similarity"| Match["Known or new individual"]
+```
+
+**Stack:** Python, Flask, TensorFlow/Keras, PyTorch, timm, SQLAlchemy, SQLite, JavaScript, HTML, CSS
 
 ## How it works
 
@@ -11,8 +23,6 @@ The current codebase provides a Flask web app with account registration and logi
 - **Sightings:** Signed-in users can save an image, species name, timestamp, and browser-provided coordinates. If geolocation is unavailable, the browser can submit the sighting without coordinates.
 - **Administration:** Admins can review and update sighting status and edit the species information JSON data.
 - **Individual re-identification:** The optional MegaDescriptor model generates image embeddings and compares a sighting against cached embeddings for the same species in `Dataset/gallery`. This feature requires its reference gallery and model weights.
-
-The accompanying project report discusses additional architectures and a React interface as design or research scope. The current implementation in this repository uses MobileNetV2, Flask, and HTML/CSS/JavaScript templates; it does not implement the report's React frontend, YOLO detection, or model-comparison experiments.
 
 ## Repository contents
 
@@ -23,9 +33,10 @@ The accompanying project report discusses additional architectures and a React i
 | `static/` | Frontend JavaScript and shared styles |
 | `Scripts/split_dataset.py` | Copies the source images into train, validation, and test directories |
 | `Scripts/train_model.py` | Trains the MobileNetV2 species classifier |
+| `Scripts/evaluate.py` | Measures accuracy on the held-out test images |
 | `Scripts/predict.py` | Runs species prediction from the command line |
 | `TextData.json` | Species facts displayed with predictions |
-| `create_admin.py` | Creates the starter admin account if one does not exist |
+| `create_admin.py` | Creates an admin account with a username and password you choose |
 | `test_*.py` | Small scripts for manually exercising the local HTTP endpoints |
 
 Large or local-only artifacts are intentionally excluded from Git: `Dataset/`, `Models/`, `uploads/`, `instance/`, and the Python virtual environment. This keeps the public source repository smaller and avoids publishing local data. You must obtain or create the model and dataset separately to use prediction or training.
@@ -54,20 +65,29 @@ pip install -r requirements.txt
 The trained classifier and training data are not included in this repository. To enable species prediction, place the compatible Keras model at the path configured by the app:
 
 ```text
-models/wildex_model.h5
+Models/wildex_model.h5
 ```
 
-The application also expects species directories under `dataset/train` to derive the class-name ordering used by the classifier. Use the same class ordering that was used when training the supplied model. The training script expects source images under `Dataset/Images/<species>/` and writes split data under `Dataset/train`, `Dataset/val`, and `Dataset/test`.
+The application also expects species directories under `Dataset/train` to derive the class-name ordering used by the classifier. Use the same class ordering that was used when training the supplied model. The training script expects source images under `Dataset/Images/<species>/` and writes split data under `Dataset/train`, `Dataset/val`, and `Dataset/test`.
 
 To train a model from a locally supplied dataset:
 
 ```bash
 python Scripts/split_dataset.py
-mkdir models
 python Scripts/train_model.py
 ```
 
-The code currently uses both `Dataset` and `dataset` (and `Models` and `models`) spellings. These resolve to the same paths on the project's Windows development setup, but differ on case-sensitive filesystems such as Linux. Running there requires making the path casing consistent in the Python scripts first.
+### Measure accuracy
+
+`Scripts/evaluate.py` runs the trained model on `Dataset/test`, which training never uses. It prints overall and per-species accuracy and saves the results in `evaluation.json`.
+
+```bash
+python Scripts/evaluate.py
+```
+
+If you split the dataset more than once, delete `Dataset/train`, `Dataset/val` and `Dataset/test` first. Otherwise old and new splits mix, and test images can end up in the training set.
+
+### Known-animal gallery
 
 The re-identification feature uses known-animal photos organized like this:
 
@@ -83,11 +103,16 @@ For example, `Dataset/gallery/Tiger/Tiger_001/front.jpg`. On startup, the applic
 python app.py
 ```
 
-The Flask development server listens on `http://127.0.0.1:8081`. It creates the SQLite tables on startup. Open the local URL in a browser, register a user, and sign in. To create the starter admin account, run this in a second terminal with the environment activated:
+The Flask development server listens on `http://127.0.0.1:8081`. It creates the SQLite tables on startup. Open the local URL in a browser, register a user, and sign in. To create an admin account, run this in a second terminal with the environment activated. It asks for a username and password:
 
 ```bash
 python create_admin.py
 ```
+
+| Environment variable | Purpose |
+| --- | --- |
+| `WILDEX_SECRET_KEY` | Signs login sessions. Without it, a random key is made at each start, so users are signed out on restart. |
+| `WILDEX_ADMIN_USERNAME`, `WILDEX_ADMIN_PASSWORD` | Optional. Let `create_admin.py` run without asking. |
 
 The app stores local account and sighting records in SQLite and uploaded sighting images in `uploads/`; those files are excluded from Git.
 
@@ -113,10 +138,6 @@ The app stores local account and sighting records in SQLite and uploaded sightin
 - Model files and the dataset are not distributed here. Review their licenses and image usage rights before sharing them separately.
 - The sample test scripts expect the local server to be running. They are manual request scripts, not a configured automated test suite.
 
-## Project report
+## About this project
 
-The project report, *Wildex Project Report*, describes the motivation, requirements, design, and research context for this work. The source code is the reference for features currently implemented in this repository.
-
-## Contributors
-
-Ayush Yede, Omkar Tambat, and Yash Ghule — Dr. D. Y. Patil Institute of Technology, Department of Artificial Intelligence and Data Science.
+I'm [Yash Ghule](https://github.com/Yash-Ghule). I designed and built Wildex as my final-year project for my degree in Artificial Intelligence and Data Science.

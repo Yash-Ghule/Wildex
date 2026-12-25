@@ -1,7 +1,7 @@
 import requests
 
 # URL of your local server
-BASE_URL = "http://127.0.0.1:5000"
+BASE_URL = "http://127.0.0.1:8081"
 
 # 1. Try to Register
 print("Testing Registration...")

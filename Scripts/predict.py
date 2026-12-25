@@ -9,7 +9,7 @@ MODEL_PATH = "Models/wildex_model.h5"  # change if saved elsewhere
 model = load_model(MODEL_PATH)
 
 # Class labels (taken from your dataset folder names)
-CLASS_NAMES = sorted(os.listdir("dataset/train"))  
+CLASS_NAMES = sorted(os.listdir("Dataset/train"))
 
 def predict(img_path):
     # Preprocess image
@@ -26,6 +26,6 @@ def predict(img_path):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("❌ Usage: python scripts/predict.py <path_to_image>")
+        print("❌ Usage: python Scripts/predict.py <path_to_image>")
     else:
         predict(sys.argv[1])
